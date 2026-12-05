@@ -1,5 +1,10 @@
-export const PROVIDER = "ddesign"
-export const PROVIDER_NAME = "堆友"
+import { providerManifest } from "./manifest.mjs"
+
+const provider = providerManifest("ddesign")
+
+export const PROVIDER = provider.id
+export const PROVIDER_NAME = provider.name
+export const PROVIDER_WEBSITE = provider.website
 export const WEB_BASE = "https://d.design"
 export const AGENT_BASE = `${WEB_BASE}/api/agent/v1`
 export const LOGIN_URL = `${WEB_BASE}/`

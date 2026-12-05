@@ -1,4 +1,4 @@
-import { AGENT_BASE, MODELS, PROVIDER, PROVIDER_NAME, WEB_BASE } from "./context.mjs"
+import { AGENT_BASE, MODELS, PROVIDER, PROVIDER_NAME, PROVIDER_WEBSITE, WEB_BASE } from "./context.mjs"
 import { readCredential } from "./credential.mjs"
 import { browserLogin } from "./browser-login.mjs"
 import { readPointTasks } from "./points.mjs"
@@ -19,7 +19,7 @@ export function configHook() {
       const output = model.kind === "image" ? ["image"] : model.kind === "video" ? ["video"] : ["text"]
       models[model.id] = { name: model.name, limit: { context: model.context, output: model.output }, modalities: { input: model.vision ? ["text", "image"] : ["text"], output }, attachment: model.vision || model.kind !== "text", reasoning: model.reasoning, tool_call: model.tools }
     }
-    cfg.provider[PROVIDER] = { ...existing, name: existing.name || PROVIDER_NAME, npm: existing.npm || "@ai-sdk/openai-compatible", api: existing.api || AGENT_BASE, models: { ...models, ...(existing.models ?? {}) } }
+    cfg.provider[PROVIDER] = { ...existing, name: existing.name || PROVIDER_NAME, website: existing.website || PROVIDER_WEBSITE, npm: existing.npm || "@ai-sdk/openai-compatible", api: existing.api || AGENT_BASE, models: { ...models, ...(existing.models ?? {}) } }
   }
 }
 

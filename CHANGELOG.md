@@ -1,5 +1,11 @@
 # 更新记录
 
+## 0.3.3 — 2026-12-05
+
+- 渠道元数据集中到 `package.json` 的 `magpie.providers`：ID、显示名、官网、并发一处维护
+- `index.mjs`、context、config 都从这份清单读取，provider 名称不再写死
+- provider 配置补 `website`。当前 Magpie 只在插件替换内置 provider 时显示该字段；自定义插件要等宿主支持
+
 ## 0.3.2 — 2026-12-05
 
 - 每日签到已完成时返回 `claimed`，不再返回 `done`。宿主只在 `claimed` 时盖当天时间戳；旧返回会让卡片一直显示「立即签到」
