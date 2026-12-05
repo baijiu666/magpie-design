@@ -6,28 +6,31 @@ export function checkinHook() {
     const credential = readCredential(await getAuth())
     if (!credential.cookie) return { outcome: "failed", message: "堆友未登录", signIn: "expired" }
     try {
-      const daily = await claimDailyCheckin(credential)
+      const tasks = await readPointTasks(credential)
+      const daily = await claimDailyCheckin(credential, { tasks })
       let credit = daily.claimed ? Number(daily.pointCount ?? 0) : 0
       const grantedTasks = []
       if (daily.claimed) grantedTasks.push("每日登录")
-      try {
-        const tasks = await readPointTasks(credential)
-        for (const task of tasks) {
-          if (task.state === "FINISHED" || task.actionType === "EVERYDAY_LOGIN") continue
-          try {
-            const result = await claimTask(credential, task.actionType)
-            if (result.granted) {
-              credit += Number(result.pointCount ?? 0)
-              grantedTasks.push(task.name)
-            }
-          } catch {}
-        }
-      } catch {}
-      if (grantedTasks.length > 0) {
-        return { outcome: "claimed", credit, creditKnown: true, message: `已领取：${grantedTasks.join("、")}，+${credit} 堆豆` }
+      for (const task of tasks) {
+        if (task.state === "FINISHED" || task.actionType === "EVERYDAY_LOGIN") continue
+        try {
+          const result = await claimTask(credential, task.actionType)
+          if (result.granted) {
+            credit += Number(result.pointCount ?? 0)
+            grantedTasks.push(task.name)
+          }
+        } catch {}
       }
-      if (daily.reason === "already_finished") return { outcome: "done", credit: 0, creditKnown: true, message: "今天已签到，暂无可领取任务" }
-      return { outcome: "done", credit: 0, creditKnown: true, message: "暂无可领取任务" }
+      if (grantedTasks.length > 0) {
+        return { outcome: "claimed", credit, message: `已领取：${grantedTasks.join("、")}，+${credit} 堆豆` }
+      }
+      if (daily.reason === "already_finished") {
+        return { outcome: "claimed", credit: 0, message: "今天已签到" }
+      }
+      if (daily.reason === "task_not_listed") {
+        return { outcome: "inactive", message: "当前没有签到活动" }
+      }
+      return { outcome: "done", credit: 0, message: "暂无可领取任务" }
     } catch (error) {
       return { outcome: "failed", message: String(error?.message ?? error) }
     }

@@ -74,8 +74,8 @@ export async function claimTask(credential, actionType, { signal } = {}) {
   return { granted: result?.givePoint === true, pointCount: result?.pointCount ?? null }
 }
 
-export async function claimDailyCheckin(credential, { signal } = {}) {
-  const task = findDailyCheckinTask(await readPointTasks(credential, { signal }))
+export async function claimDailyCheckin(credential, { signal, tasks } = {}) {
+  const task = findDailyCheckinTask(tasks ?? await readPointTasks(credential, { signal }))
   if (!task) return { actionType: DAILY_CHECKIN_ACTION, claimed: false, reason: "task_not_listed", task: null, pointCount: null }
   if (task.state === "FINISHED") return { actionType: DAILY_CHECKIN_ACTION, claimed: false, reason: "already_finished", task, pointCount: null }
   const result = await claimTask(credential, DAILY_CHECKIN_ACTION, { signal })
