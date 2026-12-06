@@ -9,6 +9,14 @@ const provider = providerManifest(PROVIDER)
 
 export const DDesignAuthPlugin = async () => ({
   config: configHook(),
-  auth: { provider: PROVIDER, icon: manifest.magpie.icon, maxConcurrency: provider.maxConcurrency, methods: methodsHook(), loader: loaderHook(), usage: usageHook(), checkin: checkinHook() },
+  auth: {
+    provider: PROVIDER,
+    icon: manifest.magpie.icon,
+    ...(provider.maxConcurrency ? { maxConcurrency: provider.maxConcurrency } : {}),
+    methods: methodsHook(),
+    loader: loaderHook(),
+    usage: usageHook(),
+    checkin: checkinHook(),
+  },
   provider: { id: PROVIDER, models: modelsHook() },
 })
